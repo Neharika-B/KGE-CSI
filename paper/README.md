@@ -124,7 +124,12 @@ the [`kgecsi`](../package/) package and searches for the best parameters
 with the Python package [`sceua`](https://github.com/cheginit/sceua)
 (SCE-UA algorithm, random seed 42). Because the seed is fixed, the
 calibration tries the same parameter sets in the same order as in the
-paper and gives exactly the same result.
+paper. On another computer, however, the last digits of the calculations
+inside SCE-UA can be rounded slightly differently. In the tests for this
+example, the first 1,700 to 2,000 FUSE runs were identical to the paper,
+after which the search took a slightly different path. The final KGE-CSI
+was the same to three decimals (0.840), but the best parameters and the
+number of FUSE runs differed slightly.
 
 ### 2.3 Calibrate with KGEcomp
 
@@ -135,9 +140,11 @@ python plot_calibration.py results/kgecomp
 ```
 
 KGEcomp is calibrated with FUSE's built-in SCE-UA, as in the paper. This
-version of SCE-UA has no fixed random seed, so the result is close to the
-paper's but not identical. The paper's KGEcomp model itself can be checked
-exactly with Section 2.1.
+version of SCE-UA has no fixed random seed, so every calibration follows a
+different search and can end at a different result. In the test for this
+example, the full calibration reached KGEcomp = 0.77, against 0.81 in the
+paper. The paper's KGEcomp model itself can be checked exactly with
+Section 2.1.
 
 ### Run time and results
 
@@ -146,8 +153,8 @@ option, they use the settings of the paper (at most 5000 FUSE runs):
 
 | | Short test (`--max-evals 500`) | Settings of the paper |
 |---|---|---|
-| KGE-CSI | 510 FUSE runs, about 13 minutes, KGE-CSI = 0.79 | 4309 FUSE runs, about 2 hours, KGE-CSI = 0.840, identical to the paper |
-| KGEcomp | 500 FUSE runs, about 7 minutes, KGEcomp = 0.62 | 5000 FUSE runs, (time being measured), KGEcomp close to the paper (0.806) |
+| KGE-CSI | 510 FUSE runs, about 13 minutes, KGE-CSI = 0.79 | about 4,300–4,800 FUSE runs, about 2 hours, KGE-CSI = 0.840 (paper: 0.840) |
+| KGEcomp | 500 FUSE runs, about 7 minutes, KGEcomp = 0.62 | 5000 FUSE runs, about 1 hour, KGEcomp = 0.77 in the test (paper: 0.81), differs from run to run |
 
 SCE-UA in Python only stops at the end of a search cycle, so the KGE-CSI
 test runs FUSE a few more times than 500.

@@ -8,7 +8,9 @@ script writes the parameters into FUSE's constraints file, runs FUSE in
 parameters and that simulation is kept.
 
 Settings used in the paper: --max-evals 5000 (the default), seed 42,
---max-tolerant-iter 50. With a fixed seed the calibration is deterministic.
+--max-tolerant-iter 50. With the fixed seed the search tries the same
+parameter sets in the same order every time; on another computer, small
+rounding differences can change its later steps slightly.
 
 Expected basin folder (the layout used for all paper basins):
 
