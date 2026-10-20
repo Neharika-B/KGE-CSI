@@ -143,8 +143,8 @@ option, they use the settings of the paper (at most 5000 FUSE runs):
 
 | | Short test (`--max-evals 500`) | Settings of the paper |
 |---|---|---|
-| KGE-CSI | (being measured) | 4309 FUSE runs, about 2 hours, KGE-CSI = 0.840, identical to the paper |
-| KGEcomp | (being measured) | 5000 FUSE runs, (time being measured), KGEcomp close to the paper (0.806) |
+| KGE-CSI | 510 FUSE runs, about 13 minutes, KGE-CSI = 0.79 | 4309 FUSE runs, about 2 hours, KGE-CSI = 0.840, identical to the paper |
+| KGEcomp | 500 FUSE runs, about 7 minutes, KGEcomp = 0.62 | 5000 FUSE runs, (time being measured), KGEcomp close to the paper (0.806) |
 
 SCE-UA in Python only stops at the end of a search cycle, so the KGE-CSI
 test runs FUSE a few more times than 500.
