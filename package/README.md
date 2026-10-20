@@ -66,8 +66,10 @@ score_val = kge_csi(obs_val, sim_val, tau=tau)
 ```
 
 [`examples/calibrate_bucket_model_sceua.py`](examples/calibrate_bucket_model_sceua.py)
-calibrates a toy bucket model with SCE-UA on synthetic data. It runs in
-about 20 seconds and needs no data files.
+calibrates a toy bucket model with SCE-UA on synthetic data, using the
+Python package [`sceua`](https://github.com/cheginit/sceua)
+(`pip install sceua`). It runs in about 20 seconds and needs no data
+files.
 
 ## Using KGE-CSI with your own model
 

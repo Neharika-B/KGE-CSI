@@ -75,8 +75,10 @@ The two objective functions use FUSE differently:
   cannot be repeated exactly.
 - **KGE-CSI**: [`calibration/calibrate_kgecsi.py`](calibration/calibrate_kgecsi.py)
   runs FUSE (`run_def` mode) for each parameter set, scores it with the
-  `kgecsi` package ([`../package/`](../package/)) and optimises with the Python `sceua` package (5000 FUSE
-  runs at most, seed 42). These calibrations are deterministic.
+  `kgecsi` package ([`../package/`](../package/)) and optimises with the
+  Python package [`sceua`](https://github.com/cheginit/sceua) (version
+  0.1.0, by Taher Chegini; 5000 FUSE runs at most, seed 42). These
+  calibrations are deterministic.
 
 Both use the same parameter bounds
 ([`calibration/fuse_parameters.csv`](calibration/fuse_parameters.csv)),
