@@ -23,9 +23,6 @@ calibrated with the 78 model structures of the FUSE modelling framework
 | [`calibration/`](calibration/) | KGE-CSI calibration script and FUSE parameter table |
 | [`example_basin/`](example_basin/) | data and scripts for the example basin CAN_10ND002 |
 
-Calibration of all basins with KGEcomp, basin selection, analysis and
-figures will be added.
-
 ## Installation
 
 **Python packages** (from the repository root; this also installs the
