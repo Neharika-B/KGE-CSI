@@ -2,67 +2,95 @@
 
 The paper compares two objective functions, KGE-CSI and KGEcomp, for
 calibrating the FUSE hydrological model (Clark et al., 2008) in 136
-intermittent and ephemeral basins. This folder lets you reproduce its
-results for an example basin.
+intermittent and ephemeral basins from CAMELS-IND, CAMELS-AUS and
+CAMELS-SPAT. This folder contains everything needed to reproduce the
+results for one example basin: installing FUSE, checking the calibrated
+models of the paper, and calibrating the model again with both objective
+functions.
 
-| Folder | Contents |
-|---|---|
-| [`fuse/`](fuse/) | script to install FUSE |
-| [`calibration/`](calibration/) | calibration scripts for KGE-CSI and KGEcomp |
-| [`example_basin/`](example_basin/) | data for basin CAN_10ND002, the paper's results for it, and scripts to check them |
+The folder is organised as follows:
 
-**Contents:** [1. Install](#1-install) ·
-[2. Reproduce the results for the example basin](#2-reproduce-the-results-for-the-example-basin) ·
-[3. FUSE version](#3-fuse-version-used-in-the-paper) ·
-[4. Questions](#4-questions) · [References](#references)
+- [`fuse/`](fuse/) contains the script that installs FUSE.
+- [`calibration/`](calibration/) contains the calibration scripts for
+  KGE-CSI and KGEcomp, and the parameter ranges of the 78 FUSE model
+  structures.
+- [`example_basin/`](example_basin/) contains the data of basin
+  CAN_10ND002, the models calibrated for it in the paper, and scripts to
+  check and plot the results.
 
-## 1. Install
+## 1. Installation
 
-**Python packages.** From the repository root:
+First install the Python packages. From the repository root:
 
 ```bash
 pip install -e package -r paper/requirements.txt
 ```
 
-**FUSE.** FUSE is a Fortran program and needs gfortran and the NetCDF and
-HDF5 libraries. Install these with one of the options below, then build
-FUSE in the `fuse/` folder:
+Then install FUSE. FUSE is written in Fortran, so it needs a Fortran
+compiler (gfortran) and the NetCDF and HDF5 libraries. The easiest way to
+get these, on any Linux or macOS computer, is conda:
 
-| Your computer | Install the libraries | Build FUSE (in `fuse/`) |
-|---|---|---|
-| Any Linux or macOS, with conda (recommended) | `conda env create -f environment.yml`<br>`conda activate fuse-build` | `HDF5_DIR=$CONDA_PREFIX ./build_fuse.sh` |
-| HPC cluster with modules (paper: University of Calgary ARC) | `module load gcc/14.2.0 netcdf-c/4.9.2 netcdf-fortran/4.6.1 hdf5/1.14.3` | `HDF5_DIR=$(dirname $(dirname $(which h5cc))) ./build_fuse.sh` |
-| Ubuntu or Debian | `sudo apt install gfortran make git libnetcdf-dev libnetcdff-dev libhdf5-dev` | `HDF5_DIR=/usr/lib/x86_64-linux-gnu/hdf5/serial ./build_fuse.sh` |
-| macOS with Homebrew | `brew install gcc netcdf netcdf-fortran hdf5` | `HDF5_DIR=$(brew --prefix hdf5) ./build_fuse.sh` |
+```bash
+cd paper/fuse
+conda env create -f environment.yml
+conda activate fuse-build
+HDF5_DIR=$CONDA_PREFIX ./build_fuse.sh
+```
 
-The program is then `fuse/fuse_kgecomp/bin/fuse.exe`. The conda and
-cluster options were tested; the Ubuntu and macOS commands were not.
+This downloads the FUSE version used in the paper (see Section 3),
+compiles it and places the program in `fuse/fuse_kgecomp/bin/fuse.exe`.
+The conda environment only needs to be active while building.
 
-## 2. Reproduce the results for the example basin
+On an HPC cluster, the libraries can be loaded as modules instead. All
+simulations of the paper were run on the University of Calgary ARC
+cluster, where this is:
 
-| | |
-|---|---|
-| Basin | CAN_10ND002 (CAMELS-SPAT; Knoben et al., 2025), dry on 56 % of days |
-| Model | FUSE structure 126, the best structure for this basin with KGE-CSI |
-| Periods | calibration 1990–1999, validation 2000–2009 |
+```bash
+cd paper/fuse
+module load gcc/14.2.0 netcdf-c/4.9.2 netcdf-fortran/4.6.1 hdf5/1.14.3
+HDF5_DIR=$(dirname $(dirname $(which h5cc))) ./build_fuse.sh
+```
 
-Run the commands in `example_basin/`, with
-`FUSE=../fuse/fuse_kgecomp/bin/fuse.exe`.
+Module names differ between clusters, and the same modules have to be
+loaded every time FUSE is run.
 
-### 2.1 Check the paper results (both objective functions, seconds)
+The libraries can also be installed with the system package manager, on
+Ubuntu or Debian with
+`sudo apt install gfortran make git libnetcdf-dev libnetcdff-dev libhdf5-dev`
+(then build with `HDF5_DIR=/usr/lib/x86_64-linux-gnu/hdf5/serial ./build_fuse.sh`),
+or on macOS with Homebrew with `brew install gcc netcdf netcdf-fortran hdf5`
+(then build with `HDF5_DIR=$(brew --prefix hdf5) ./build_fuse.sh`). These
+two options have not been tested.
+
+## 2. Example basin: CAN_10ND002
+
+The example basin is CAN_10ND002 from CAMELS-SPAT (Knoben et al., 2025).
+The river at this gauge is dry on 56 % of the days, so both parts of
+KGE-CSI matter. The example uses FUSE model structure 126, which gave the
+best KGE-CSI for this basin in the paper. The model is calibrated on
+1990–1999 and validated on 2000–2009.
+
+All commands below are run in `paper/example_basin/`, with `FUSE`
+pointing to the program built in Section 1:
+
+```bash
+cd paper/example_basin
+FUSE=../fuse/fuse_kgecomp/bin/fuse.exe
+```
+
+### 2.1 Check the paper results
+
+The quickest check takes a few seconds. It reruns the two models
+calibrated in the paper for this basin, one with KGE-CSI and one with
+KGEcomp, and compares their simulated flow with the flow from the paper:
 
 ```bash
 python check_paper_runs.py --fuse-exe $FUSE
 ```
 
-This runs the two models calibrated in the paper (one with KGE-CSI, one
-with KGEcomp) and checks that they give exactly the paper's flow. Expected
-output:
+If FUSE is installed correctly, the output ends with:
 
 ```
-  calibrated with KGE-CSI: largest relative difference 4.8e-10  -> same as paper
-  calibrated with KGEcomp: largest relative difference 4.7e-10  -> same as paper
-
   model calibrated with period         KGE-CSI  KGEcomp
   KGE-CSI               calibration      0.840    0.810
   KGE-CSI               validation       0.812    0.788
@@ -72,33 +100,63 @@ output:
 Both simulations are identical to the paper runs.
 ```
 
+The table gives both scores for both models. The paper's results for
+this basin are stored in
+[`example_basin/reference/`](example_basin/reference/).
+
 ### 2.2 Calibrate with KGE-CSI
 
 ```bash
 python ../calibration/calibrate_kgecsi.py --basin-dir CAN_10ND002 --basin CAN_10ND002 \
-    --decision 126 --fuse-exe $FUSE --output-dir results/kgecsi --max-evals 100
+    --decision 126 --fuse-exe $FUSE --output-dir results/kgecsi --max-evals 500
 python plot_calibration.py results/kgecsi
 ```
+
+The calibration runs FUSE for each parameter set, computes KGE-CSI with
+the [`kgecsi`](../package/) package and searches for the best parameters
+with the Python package [`sceua`](https://github.com/cheginit/sceua)
+(SCE-UA algorithm, random seed 42). Because the seed is fixed, the
+calibration tries the same parameter sets in the same order as in the
+paper and gives exactly the same result.
 
 ### 2.3 Calibrate with KGEcomp
 
 ```bash
 python ../calibration/calibrate_kgecomp.py --basin-dir CAN_10ND002 --basin CAN_10ND002 \
-    --decision 126 --fuse-exe $FUSE --output-dir results/kgecomp --max-evals 100
+    --decision 126 --fuse-exe $FUSE --output-dir results/kgecomp --max-evals 500
 python plot_calibration.py results/kgecomp
 ```
 
-`--max-evals 100` is a quick test. Leave it out to calibrate as in the
-paper (at most 5000 FUSE runs):
+KGEcomp is calibrated with FUSE's built-in SCE-UA, as in the paper. This
+version of SCE-UA has no fixed random seed, so the result is close to the
+paper's but not identical. The paper's KGEcomp model itself can be checked
+exactly with Section 2.1.
 
-| | Quick test (`--max-evals 100`) | As in the paper |
+### Run time and results
+
+With `--max-evals 500`, both calibrations are a short test. Without this
+option, they use the settings of the paper (at most 5000 FUSE runs):
+
+| | Short test (`--max-evals 500`) | Settings of the paper |
 |---|---|---|
-| **KGE-CSI** | 357 FUSE runs, 9 min, KGE-CSI 0.67 | 4309 FUSE runs, about 2 h, KGE-CSI 0.840 — **identical to the paper** |
-| **KGEcomp** | 100 FUSE runs, 1–2 min, KGEcomp 0.59 | 5000 FUSE runs, about 1 h, KGEcomp about 0.81 — **similar to the paper** |
+| KGE-CSI | (being measured) | 4309 FUSE runs, about 2 hours, KGE-CSI = 0.840, identical to the paper |
+| KGEcomp | (being measured) | 5000 FUSE runs, (time being measured), KGEcomp close to the paper (0.806) |
 
-Each run writes to its output folder: the best simulation, the best
-parameters, `summary.json` with the scores, and (after `plot_calibration.py`)
-a hydrograph of observed and simulated flow.
+SCE-UA in Python only stops at the end of a search cycle, so the KGE-CSI
+test runs FUSE a few more times than 500.
+
+Each calibration saves the best parameters, the best simulation and a
+`summary.json` file with the scores in its output folder.
+`plot_calibration.py` adds a figure of the observed and simulated flow in
+both periods.
+
+Other basins or model structures can be calibrated in the same way: the
+basin folder needs the same layout as
+[`example_basin/CAN_10ND002/`](example_basin/CAN_10ND002/), and
+`--basin-dir`, `--basin` and `--decision` change accordingly. The
+parameters calibrated in each of the 78 model structures, and their
+ranges, are listed in
+[`calibration/fuse_parameters.csv`](calibration/fuse_parameters.csv).
 
 ## 3. FUSE version used in the paper
 
@@ -106,51 +164,9 @@ The paper uses the FUSE version of Cyril Thébault that includes KGEcomp
 (Garcia et al., 2017) as a calibration metric (Thébault et al., 2026;
 [archived on Zenodo](https://doi.org/10.5281/zenodo.20500504)), with
 [one small change](https://github.com/Neharika-B/fuse/commit/fcd61b04ade321132624dfbf47f7c0a00f14ba56)
-that gives a very bad score instead of NaN when a score cannot be
-computed. [`fuse/build_fuse.sh`](fuse/build_fuse.sh) installs exactly
-this version.
-
-- **KGEcomp** is calibrated with FUSE's built-in SCE-UA (at most 5000 FUSE
-  runs). It has no fixed random seed, so a rerun gives a similar but not
-  identical result.
-- **KGE-CSI** is calibrated with
-  [`calibration/calibrate_kgecsi.py`](calibration/calibrate_kgecsi.py),
-  using the [`kgecsi`](../package/) package and the Python package
-  [`sceua`](https://github.com/cheginit/sceua) (at most 5000 FUSE runs,
-  seed 42). A rerun gives exactly the paper result.
-
-Both use the same parameter ranges
-([`calibration/fuse_parameters.csv`](calibration/fuse_parameters.csv)).
-
-## 4. Questions
-
-**Why does the KGE-CSI calibration repeat the paper exactly, but the
-KGEcomp calibration does not?** KGE-CSI is calibrated in Python with a
-fixed random seed (42), so every run tries the same parameter sets in the
-same order. KGEcomp is calibrated by FUSE's own SCE-UA, which has no fixed
-seed. To check the paper's KGEcomp model exactly, use
-`check_paper_runs.py` (section 2.1).
-
-**Why did `--max-evals 100` run 357 FUSE runs for KGE-CSI?** SCE-UA first
-evaluates a complete starting population (171 parameter sets for the 20
-parameters of structure 126) and only stops after a full iteration.
-
-**Where are the paper's results for the example basin?** In
-[`example_basin/reference/`](example_basin/reference/): the best KGE-CSI
-parameters, FUSE's KGEcomp calibration output, and the simulated flow of
-both models.
-
-**How do I run another basin or model structure?** Prepare a basin folder
-like [`example_basin/CAN_10ND002/`](example_basin/CAN_10ND002/) (FUSE
-forcing in `forcing/FUSE_input/`, FUSE settings in `settings/FUSE/`) and
-pass it with `--basin-dir`, `--basin` and `--decision`. The parameters
-calibrated for each of the 78 structures, and their ranges, are in
-[`calibration/fuse_parameters.csv`](calibration/fuse_parameters.csv); both
-objective functions use the same ranges.
-
-**I built FUSE with modules. Do I need them later?** Yes, load the same
-modules before running FUSE. A conda build works without activating the
-environment.
+that returns a very bad score instead of NaN when a score cannot be
+computed. [`fuse/build_fuse.sh`](fuse/build_fuse.sh) installs exactly this
+version. Both objective functions use the same parameter ranges.
 
 ## References
 

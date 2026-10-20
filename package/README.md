@@ -1,55 +1,66 @@
 # KGE-CSI Python package
 
-An objective function for calibrating hydrological models in rivers that
-stop flowing (intermittent and ephemeral rivers).
+This package computes KGE-CSI, an objective function for calibrating
+hydrological models in intermittent and ephemeral rivers, i.e. rivers
+that stop flowing for part of the year. It works with any hydrological
+model and any optimisation algorithm, and its only dependency is NumPy.
+
+## What KGE-CSI measures
+
+KGE-CSI combines two scores, weighted by how often the river is dry:
 
 ```
 KGE-CSI = F0 · CSI + (1 − F0) · KGE_nz
 ```
 
-| Term | Meaning |
-|---|---|
-| τ | No-flow threshold: 0.1 % of the mean observed flow on days with Q_obs > 0 |
-| F0 | Share of observed days with no flow (Q_obs ≤ τ) |
-| CSI | Critical Success Index of no-flow days, H / (H + M + FA) |
-| KGE_nz | Kling–Gupta efficiency on days with observed flow (Q_obs > τ) |
+A day counts as a no-flow day when the flow is at or below a small
+threshold τ, set to 0.1 % of the mean observed flow on days with flow
+(Q_obs > 0). F0 is the fraction of observed days with no flow.
 
-With H = model and river both dry, M (miss) = model dry while the river
-flows, FA (false alarm) = model flows while the river is dry.
+- **CSI** (Critical Success Index) scores how well the model reproduces
+  the no-flow days: CSI = H / (H + M + FA), where H (hit) is a day on
+  which both the river and the model are dry, M (miss) a day on which the
+  model is dry but the river flows, and FA (false alarm) a day on which
+  the model flows but the river is dry.
+- **KGE_nz** is the Kling–Gupta efficiency on the days on which the river
+  flows (Q_obs > τ).
 
-The weights follow the flow regime: a perennial river (F0 = 0) is scored
-with KGE alone, a river that is dry most of the time mostly with CSI.
-Unlike KGE of inverse flows, KGE-CSI needs no ε offset for zero flows.
-KGE-CSI ranges from −∞ to 1 (perfect).
+For a river that never dries up (F0 = 0), KGE-CSI is simply the KGE. The
+drier the river, the more weight goes to CSI. KGE-CSI ranges from −∞ to
+1, where 1 is a perfect simulation.
 
-
-## Install
+## Installation
 
 ```bash
 pip install "git+https://github.com/Neharika-B/KGE-CSI.git#subdirectory=package"
 ```
 
-The only dependency is NumPy.
+## Usage
 
-## Use
+`obs` and `sim` are arrays of observed and simulated flow of the same
+length, for example daily flow. Days on which either value is missing are
+ignored.
 
 ```python
-from kgecsi import kge_csi, kge_csi_components, no_flow_threshold, no_flow_fraction
+from kgecsi import kge_csi, kge_csi_components
 
-score = kge_csi(obs, sim)              # tau and F0 computed from obs
+score = kge_csi(obs, sim)
 
-r = kge_csi_components(obs, sim)       # score and its parts
-r.kge_csi, r.csi, r.kge_nz, r.f0, r.tau, r.hits, r.misses, r.false_alarms
+# the score and the parts it is made of
+r = kge_csi_components(obs, sim)
+print(r.kge_csi, r.csi, r.kge_nz, r.f0, r.tau, r.hits, r.misses, r.false_alarms)
 ```
 
-`obs` and `sim` are arrays of the same length (e.g. daily flow). Days
-where either value is missing are dropped.
+### In a calibration
 
-**In a calibration**, compute τ and F0 once from the calibration-period
-observations and pass them in. Most optimisers minimise, so return the
-negative score:
+τ and F0 depend only on the observations, so they are computed once for
+the calibration period and passed to the score. Most optimisation
+algorithms minimise, so the function they call returns the negative
+score:
 
 ```python
+from kgecsi import kge_csi, no_flow_fraction, no_flow_threshold
+
 tau = no_flow_threshold(obs_cal)
 f0 = no_flow_fraction(obs_cal, tau)
 
@@ -58,45 +69,50 @@ def loss(params):
     return -kge_csi(obs_cal, sim_cal, tau=tau, f0=f0)
 ```
 
-**In another period** (e.g. validation), keep τ from the calibration
-period and let F0 be computed from that period's observations:
+To evaluate another period, such as a validation period, τ is kept from
+the calibration period and F0 is computed from the observations of that
+period:
 
 ```python
 score_val = kge_csi(obs_val, sim_val, tau=tau)
 ```
 
+The script
 [`examples/calibrate_bucket_model_sceua.py`](examples/calibrate_bucket_model_sceua.py)
-calibrates a toy bucket model with SCE-UA on synthetic data, using the
-Python package [`sceua`](https://github.com/cheginit/sceua)
-(`pip install sceua`). It runs in about 20 seconds and needs no data
-files.
+shows a complete calibration of a simple bucket model with SCE-UA, using
+the Python package [`sceua`](https://github.com/cheginit/sceua)
+(`pip install sceua`). It uses synthetic data and runs in about 20
+seconds.
 
-## Using KGE-CSI with your own model
+## Using KGE-CSI with your own model and optimiser
 
-KGE-CSI only needs observed and simulated flow, so it works with any model
-and any optimiser. Only `run_model` in the pattern above changes.
+KGE-CSI only needs observed and simulated flow, so in the example above
+only `run_model` changes from one model to another.
 
-**Model written in Python** (e.g. GR4J, HBV, an LSTM): call it directly.
+If your model is written in Python (for example GR4J, HBV or an LSTM),
+`run_model` simply calls it:
 
 ```python
 def run_model(params):
     return my_model.simulate(params, forcing)[cal_days]
 ```
 
-**Model run as an external program** (e.g. FUSE, SWAT, VIC, or any
-Fortran, C or R model): write the parameters, run the program, read the
-simulated flow back.
+If your model is a separate program (for example FUSE, SWAT, VIC, or any
+model written in Fortran, C or R), `run_model` writes the parameters to
+the model's input file, runs the program and reads the simulated flow
+back:
 
 ```python
 import subprocess
 
 def run_model(params):
-    write_parameter_file(params, "params.txt")          # your model's format
+    write_parameter_file(params, "params.txt")          # in your model's format
     subprocess.run(["./my_model", "config.txt"], check=True)
     return read_simulated_flow("output.nc")[cal_days]
 ```
 
-**Optimiser.** Pass the same `loss` function:
+The same `loss` function can be passed to any optimisation algorithm.
+`bounds` is a list of (min, max) pairs, one for each parameter:
 
 ```python
 import sceua
@@ -106,30 +122,30 @@ from scipy.optimize import differential_evolution
 result = differential_evolution(loss, bounds, seed=42)  # differential evolution
 ```
 
-`bounds` is a list of (min, max) pairs, one per parameter. Most optimisers
-minimise, which is why `loss` returns −KGE-CSI. Some (e.g. some SPOTPY
-algorithms, several DDS implementations) maximise instead; for those,
-return +KGE-CSI. Check which one your optimiser does.
+Some optimisation algorithms maximise instead of minimise (for example
+some algorithms in SPOTPY and several implementations of DDS). For these,
+`loss` should return the score itself, without the minus sign.
 
-**Other programming languages.** The formula is short enough to port to
-R, MATLAB, Fortran, etc. Follow the rules in [Details](#details) and
-compare with the reference values in
-[`tests/test_core.py`](tests/test_core.py) to check that the port gives
-the same numbers.
+KGE-CSI is short enough to be rewritten in other languages such as R,
+MATLAB or Fortran. The rules below and the reference values in
+[`tests/test_core.py`](tests/test_core.py) can be used to check that such a
+version gives the same numbers.
 
 ## Details
 
-- If KGE_nz cannot be computed (fewer than 10 flowing days, or a
-  constant simulation), it is replaced by −9999, so that an optimiser
-  moves away from such parameter sets instead of being rewarded by a
-  good CSI. Change this with `nan_penalty=`.
-- CSI is 0 when neither series has a no-flow day; with F0 = 0 it has no
-  weight.
-- The threshold fraction can be changed with
-  `no_flow_threshold(obs, fraction=...)`.
+- If KGE_nz cannot be computed, because there are fewer than 10 days with
+  flow or the simulation is constant, it is replaced by −9999. This
+  steers the optimisation away from such parameter sets instead of
+  rewarding them for a good CSI. The value can be changed with
+  `nan_penalty=`.
+- CSI is 0 when neither the observations nor the simulation have a
+  no-flow day. Its weight F0 is then also 0.
+- The threshold can be changed with `no_flow_threshold(obs, fraction=...)`;
+  the default is 0.001 (0.1 %).
 
-These rules are the ones used in the paper ([`../paper/`](../paper/)); the
-tests check the package against the calibration code used there.
+These are the rules used in the paper (see [`../paper/`](../paper/)), and
+the tests check that the package gives the same scores as the paper's
+calibration code.
 
 ## Tests
 

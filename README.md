@@ -1,35 +1,35 @@
 # KGE-CSI
 
-An objective function for calibrating hydrological models in rivers that
-stop flowing (intermittent and ephemeral rivers).
+KGE-CSI is an objective function for calibrating hydrological models in
+intermittent and ephemeral rivers, i.e. rivers that stop flowing for part
+of the year. It scores a simulation on two things: whether the model is
+dry on the days the river is dry, and how well it simulates the flow on
+the days the river flows.
 
 ```
 KGE-CSI = F0 · CSI + (1 − F0) · KGE_nz
 ```
 
-| Term | Meaning |
-|---|---|
-| τ | No-flow threshold: 0.1 % of the mean observed flow on days with Q_obs > 0 |
-| F0 | Share of observed days with no flow (Q_obs ≤ τ) |
-| CSI | Critical Success Index of no-flow days, H / (H + M + FA) |
-| KGE_nz | Kling–Gupta efficiency on days with observed flow (Q_obs > τ) |
-
-With H = model and river both dry, M (miss) = model dry while the river
-flows, FA (false alarm) = model flows while the river is dry. The weights
-follow the flow regime: a perennial river (F0 = 0) is scored with KGE
-alone, a river that is dry most of the time mostly with CSI.
+Here F0 is the fraction of days on which the river is dry, CSI (Critical
+Success Index) measures how well the model reproduces these no-flow days,
+and KGE_nz is the Kling–Gupta efficiency on the days with flow. For a
+river that never dries up, KGE-CSI is the same as the KGE.
 
 ## This repository
 
-| Folder | What it contains | For whom |
-|---|---|---|
-| [`package/`](package/) | The KGE-CSI Python package: install, usage, examples, tests | Anyone who wants to use KGE-CSI with their own model and optimiser |
-| [`paper/`](paper/) | Code and data to reproduce the paper: FUSE setup, calibration, an example basin | Anyone who wants to reproduce the KGE-CSI paper results |
+The repository has two parts:
+
+- [`package/`](package/) contains the KGE-CSI Python package. Use it if you
+  want to calibrate your own model with KGE-CSI. It works with any
+  hydrological model and any optimisation algorithm.
+- [`paper/`](paper/) contains the code and data to reproduce the results
+  of the KGE-CSI paper, which compares KGE-CSI with KGEcomp for
+  calibrating the FUSE model.
 
 Each folder has its own README with instructions. The paper code uses the
 package, so both compute KGE-CSI in exactly the same way.
 
-Quick start for the package:
+To install the package:
 
 ```bash
 pip install "git+https://github.com/Neharika-B/KGE-CSI.git#subdirectory=package"
