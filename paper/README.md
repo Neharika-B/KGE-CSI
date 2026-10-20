@@ -55,13 +55,17 @@ package names but were not tested.
 
 ## FUSE version used in the paper
 
-The paper used branch `FUSE_KGECOMP` of
-[CyrilThebault/fuse](https://github.com/CyrilThebault/fuse/tree/FUSE_KGECOMP)
-by Cyril Thébault, which adds KGEcomp as a calibration metric for FUSE's
-built-in SCE-UA optimiser. The exact version is kept as tag
+The paper used the FUSE version of Cyril Thébault that adds KGEcomp
+(Garcia et al., 2017) as a calibration metric for FUSE's built-in SCE-UA
+optimiser: branch `FUSE_KGECOMP` of
+[CyrilThebault/fuse](https://github.com/CyrilThebault/fuse/tree/FUSE_KGECOMP),
+commit `e6e23a4`. This is the version tagged `v1.0_MMpaper`, used in
+Thébault et al. (2026) and archived on Zenodo
+(https://doi.org/10.5281/zenodo.20500504).
+
+The exact version used here is kept as tag
 [`kgecsi-paper-v1`](https://github.com/Neharika-B/fuse/tree/kgecsi-paper-v1)
-in Neharika-B/fuse: Cyril Thébault's branch up to commit `e6e23a4`,
-unchanged, plus
+in Neharika-B/fuse: Cyril Thébault's version above, unchanged, plus
 [one commit](https://github.com/Neharika-B/fuse/commit/fcd61b04ade321132624dfbf47f7c0a00f14ba56)
 to `metrics.f90` that returns a very bad score (−10⁶) instead of NaN when a
 metric cannot be computed, e.g. for a constant simulation, so that SCE-UA
@@ -163,5 +167,7 @@ cluster, run it as a batch job.
 ## References
 
 - Clark, M. P., Slater, A. G., Rupp, D. E., Woods, R. A., Vrugt, J. A., Gupta, H. V., Wagener, T., and Hay, L. E. (2008). Framework for Understanding Structural Errors (FUSE): A modular framework to diagnose differences between hydrological models. *Water Resources Research*, 44, W00B02. https://doi.org/10.1029/2007WR006735
+- Garcia, F., Folton, N., and Oudin, L. (2017). Which objective function to calibrate rainfall–runoff models for low-flow index simulations? *Hydrological Sciences Journal*, 62(7), 1149–1166. https://doi.org/10.1080/02626667.2017.1308511
 - Knoben, W. J. M., Keshavarz, K., Torres-Rojas, L., Thébault, C., Chaney, N. W., Pietroniro, A., and Clark, M. P. (2025). Catchment Attributes and MEteorology for Large-Sample SPATially distributed analysis (CAMELS-SPAT): Streamflow observations, forcing data and geospatial data for hydrologic studies across North America. *Hydrology and Earth System Sciences*, 29, 5791. https://doi.org/10.5194/hess-29-5791-2025
-
+- Thébault, C., Knoben, W. J. M., Addor, N., Newman, A. J., Spieler, D., Vásquez, N. A., Song, Y., Gründemann, G. J., Carney, S., Kumar, M., van Werkhoven, K., Shen, C., Wood, A. W., and Clark, M. P. (2026). Comparing multi-model mosaic and multi-model combination methods to simulate streamflow across the contiguous USA. *Hydrology and Earth System Sciences*, 30, 3945–3977. https://doi.org/10.5194/hess-30-3945-2026
+- Thébault, C., Addor, N., Gutmann, E., Uhe, P., and Clark, M. (2026). CyrilThebault/fuse: FUSE version for multi-model comparison paper (v1.0_MMpaper). Zenodo [code]. https://doi.org/10.5281/zenodo.20500504
