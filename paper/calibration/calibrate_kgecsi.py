@@ -248,7 +248,8 @@ def main() -> None:
     shutil.rmtree(objective.run_dir, ignore_errors=True)
 
     summary = {
-        "basin": args.basin, "decision": args.decision, "kge_csi": best.kge_csi, "csi": best.csi,
+        "basin": args.basin, "decision": args.decision, "objective": "KGE-CSI",
+        "best_simulation": best_sim.name, "kge_csi": best.kge_csi, "csi": best.csi,
         "kge_nz": best.kge_nz, "f0": objective.f0, "tau": objective.tau,
         "calibration_period": [objective.dates["date_start_eval"], objective.dates["date_end_eval"]],
         "parameters": dict(zip(objective.parameter_names, best_parameters.round(6).tolist())),

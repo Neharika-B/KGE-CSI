@@ -24,21 +24,16 @@ import pandas as pd
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "calibration"))
+from calibrate_kgecomp import kgecomp  # noqa: E402
 from calibrate_kgecsi import read_file_manager_dates, read_series, write_file_manager  # noqa: E402
 
-from kgecsi import kge, kge_csi, no_flow_threshold  # noqa: E402
+from kgecsi import kge_csi, no_flow_threshold  # noqa: E402
 
 BASIN, DECISION = "CAN_10ND002", 126
 BASIN_DIR = HERE / BASIN
 SETTINGS = BASIN_DIR / "settings" / "FUSE"
 INPUT_DIR = BASIN_DIR / "forcing" / "FUSE_input"
 REFERENCE = HERE / "reference"
-
-
-def kgecomp(obs: np.ndarray, sim: np.ndarray) -> float:
-    """KGEcomp = ½·KGE(Q) + ½·KGE(1/(Q + ε)), ε = mean observed flow / 100."""
-    eps = np.mean(obs) / 100
-    return 0.5 * kge(obs, sim) + 0.5 * kge(1 / (obs + eps), 1 / (sim + eps))
 
 
 def run_fuse(fuse_exe: Path, run_dir: Path, mode: str, constraints: Path,
