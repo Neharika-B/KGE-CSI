@@ -15,28 +15,66 @@ FUSE's built-in SCE-UA optimiser.
 
 ## Build
 
-Requirements: `git`, `gfortran`, NetCDF-C, NetCDF-Fortran and HDF5.
+FUSE is written in Fortran and needs a Fortran compiler (gfortran) and the
+NetCDF-C, NetCDF-Fortran and HDF5 libraries. Install these with one of the
+options below, then run
 
 ```bash
 ./build_fuse.sh fuse_kgecomp
 ```
 
-This clones the repository, checks out the commit above, applies the patch
-and compiles. The program is then `fuse_kgecomp/bin/fuse.exe`.
+This clones the FUSE repository, checks out the commit above, applies the
+patch and compiles. The program is then `fuse_kgecomp/bin/fuse.exe`.
 
-The library folders are found with `nc-config` and `nf-config`. HDF5, and
-any library these tools do not find, is given as an environment variable
-pointing to the folder that contains `lib/` and `include/`:
+`build_fuse.sh` finds NetCDF with `nc-config` and `nf-config`. HDF5 is given
+as an environment variable, `HDF5_DIR`, pointing to the folder that
+contains HDF5's `lib/` and `include/`. If `nc-config` or `nf-config` is
+missing, set `NETCDF_C_DIR` or `NETCDF_FORTRAN_DIR` in the same way.
+
+### Option 1: conda (any Linux or macOS machine, recommended)
+
+Installs the compiler and libraries in a separate environment, without
+administrator rights.
 
 ```bash
-export HDF5_DIR=/path/to/hdf5
-export NETCDF_C_DIR=/path/to/netcdf-c              # only if nc-config is not available
-export NETCDF_FORTRAN_DIR=/path/to/netcdf-fortran  # only if nf-config is not available
-./build_fuse.sh fuse_kgecomp
+conda env create -f environment.yml
+conda activate fuse-build
+HDF5_DIR=$CONDA_PREFIX ./build_fuse.sh fuse_kgecomp
 ```
 
-The paper runs used gfortran 14.2.0, NetCDF-C 4.9.2, NetCDF-Fortran 4.6.1
-and HDF5 1.14.3.
+The program finds the libraries by itself afterwards, so the environment
+only needs to be active while building.
+
+### Option 2: HPC cluster with environment modules
+
+Load a compiler, NetCDF and HDF5 with `module load`, then build. Module
+names differ between clusters (`module avail` lists them). The paper runs
+used the University of Calgary ARC cluster:
+
+```bash
+module load gcc/14.2.0 netcdf-c/4.9.2 netcdf-fortran/4.6.1 hdf5/1.14.3
+HDF5_DIR=$(dirname $(dirname $(which h5cc))) ./build_fuse.sh fuse_kgecomp
+```
+
+The same modules must be loaded when FUSE is run.
+
+### Option 3: Ubuntu or Debian
+
+```bash
+sudo apt install gfortran make git libnetcdf-dev libnetcdff-dev libhdf5-dev
+HDF5_DIR=/usr/lib/x86_64-linux-gnu/hdf5/serial ./build_fuse.sh fuse_kgecomp
+```
+
+### Option 4: macOS with Homebrew
+
+```bash
+brew install gcc netcdf netcdf-fortran hdf5
+HDF5_DIR=$(brew --prefix hdf5) ./build_fuse.sh fuse_kgecomp
+```
+
+Options 1 and 2 were tested and give simulations identical to the paper
+runs (see below); options 3 and 4 use the standard package names but were
+not tested.
 
 ## The patch
 
@@ -74,14 +112,13 @@ patch.
 
 - Simulations are reproducible exactly: running a saved parameter set with
   a program built by `build_fuse.sh` gives the same flow, to the last
-  digit, as the runs in the paper (checked for 6 calibrated model
-  structures, both objectives).
+  digit, as the runs in the paper. This was checked for 6 calibrated model
+  structures (both objectives) with two builds: the ARC modules above
+  (gfortran 14.2.0, NetCDF-C 4.9.2, NetCDF-Fortran 4.6.1, HDF5 1.14.3), as
+  used for the paper, and the conda environment (gfortran 16.2.0).
 - The KGEcomp calibrations themselves cannot be repeated exactly, because
   FUSE's built-in SCE-UA does not use a fixed random seed. The KGE-CSI
   calibrations use a fixed seed (42) and can be repeated exactly.
-- FUSE computes the correlation in KGE as Σ(x − x̄)(y − ȳ) / (n·s_x·s_y)
-  with standard deviations s that divide by n − 1, which makes r smaller
-  than the usual Pearson r by a factor (n − 1)/n (0.025 % for 4000 days).
 
 ## Reference
 
