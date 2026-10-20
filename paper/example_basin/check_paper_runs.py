@@ -103,7 +103,7 @@ def main() -> None:
             print(f"  {name:<22}{period:<13}{kge_csi(o, s, tau=tau):9.3f}{kgecomp(o, s):9.3f}")
 
     if not all_equal:
-        sys.exit("\nThe simulations differ from the paper. Check the FUSE build (section 2.1 of the main README.md).")
+        sys.exit("\nThe simulations differ from the paper. Check the FUSE build (paper/README.md, Installation).")
     print("\nBoth simulations are identical to the paper runs.")
 
 
