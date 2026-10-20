@@ -2,16 +2,20 @@
 
 All simulations in the paper were run with the FUSE modelling framework
 (Clark et al., 2008), using the version on branch `FUSE_KGECOMP` of
-[CyrilThebault/fuse](https://github.com/CyrilThebault/fuse/tree/FUSE_KGECOMP).
-This branch adds the composite KGE (KGEcomp) as a calibration metric for
-FUSE's built-in SCE-UA optimiser.
+[CyrilThebault/fuse](https://github.com/CyrilThebault/fuse/tree/FUSE_KGECOMP)
+by Cyril Thébault. This branch adds the composite KGE (KGEcomp) as a
+calibration metric for FUSE's built-in SCE-UA optimiser.
+
+The exact version used is kept as tag `kgecsi-paper-v1` in
+[Neharika-B/fuse](https://github.com/Neharika-B/fuse/tree/kgecsi-paper-v1):
+Cyril Thébault's branch up to commit `e6e23a4` (25 Nov 2024, "Add a KGE
+composite feature"), unchanged, plus one commit (`fcd61b0`, see
+[The added commit](#the-added-commit)).
 
 | | |
 |---|---|
-| Repository | https://github.com/CyrilThebault/fuse |
-| Branch | `FUSE_KGECOMP` |
-| Commit | `e6e23a4` (25 Nov 2024, "Add a KGE composite feature") |
-| Local change | [`metrics_score_guards.patch`](metrics_score_guards.patch) |
+| Original code | https://github.com/CyrilThebault/fuse, branch `FUSE_KGECOMP`, commit `e6e23a4` |
+| Version used | https://github.com/Neharika-B/fuse, tag `kgecsi-paper-v1` (commit `fcd61b0`) |
 
 ## Build
 
@@ -23,8 +27,8 @@ options below, then run
 ./build_fuse.sh fuse_kgecomp
 ```
 
-This clones the FUSE repository, checks out the commit above, applies the
-patch and compiles. The program is then `fuse_kgecomp/bin/fuse.exe`.
+This clones tag `kgecsi-paper-v1` and compiles it. The program is then
+`fuse_kgecomp/bin/fuse.exe`.
 
 `build_fuse.sh` finds NetCDF with `nc-config` and `nf-config`. HDF5 is given
 as an environment variable, `HDF5_DIR`, pointing to the folder that
@@ -76,12 +80,13 @@ Options 1 and 2 were tested and give simulations identical to the paper
 runs (see below); options 3 and 4 use the standard package names but were
 not tested.
 
-## The patch
+## The added commit
 
-[`metrics_score_guards.patch`](metrics_score_guards.patch) changes only
-`build/FUSE_SRC/FUSE_ENGINE/metrics.f90`, the file that computes the
-calibration metrics. The KGE and KGEcomp formulas are unchanged; the patch
-handles cases where a score cannot be computed:
+Commit `fcd61b0` changes only `build/FUSE_SRC/FUSE_ENGINE/metrics.f90`, the
+file that computes the calibration metrics
+([view the change](https://github.com/Neharika-B/fuse/commit/fcd61b04ade321132624dfbf47f7c0a00f14ba56)).
+The KGE and KGEcomp formulas are unchanged; the commit handles cases where
+a score cannot be computed:
 
 - If a score is NaN (e.g. KGE of a constant simulation), it is replaced by
   a very bad value (−10⁶ for KGE, KGEcomp and NSE, which are maximised;
@@ -95,8 +100,8 @@ handles cases where a score cannot be computed:
   transformation).
 
 These cases only occur for degenerate parameter sets during calibration;
-for any normal simulation the scores are identical with and without the
-patch.
+for any normal simulation the scores are identical with and without this
+commit.
 
 ## What this FUSE version is used for
 

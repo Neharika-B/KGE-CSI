@@ -1,8 +1,9 @@
 #!/bin/bash
 # Build the FUSE version used in the paper.
 #
-# FUSE source: branch FUSE_KGECOMP of https://github.com/CyrilThebault/fuse,
-# pinned to commit e6e23a4, plus metrics_score_guards.patch (see README.md).
+# FUSE source: tag kgecsi-paper-v1 of https://github.com/Neharika-B/fuse,
+# which is branch FUSE_KGECOMP of https://github.com/CyrilThebault/fuse
+# (commit e6e23a4) plus one commit (see README.md).
 #
 # Usage:
 #   ./build_fuse.sh [install_dir]          (default: ./fuse_kgecomp)
@@ -16,9 +17,8 @@
 
 set -euo pipefail
 
-FUSE_REPO=https://github.com/CyrilThebault/fuse.git
-FUSE_COMMIT=e6e23a4fc4ff4019bcab55f14537ea43b9525967
-PATCH="$(cd "$(dirname "$0")" && pwd)/metrics_score_guards.patch"
+FUSE_REPO="${FUSE_REPO:-https://github.com/Neharika-B/fuse.git}"
+FUSE_TAG=kgecsi-paper-v1
 INSTALL_DIR="$(realpath -m "${1:-fuse_kgecomp}")"
 
 NETCDF_C_DIR="${NETCDF_C_DIR:-$(nc-config --prefix 2>/dev/null || true)}"
@@ -31,14 +31,11 @@ for name in NETCDF_C_DIR NETCDF_FORTRAN_DIR HDF5_DIR; do
     fi
 done
 
-git clone --quiet "$FUSE_REPO" "$INSTALL_DIR"
-cd "$INSTALL_DIR"
-git checkout --quiet "$FUSE_COMMIT"
-git apply "$PATCH"
+git clone --quiet --branch "$FUSE_TAG" "$FUSE_REPO" "$INSTALL_DIR"
 
 # Variables given to make override those in build/Makefile, so the Makefile
 # itself stays as in the FUSE repository.
-cd build
+cd "$INSTALL_DIR/build"
 make FC=gfortran \
      F_MASTER="$INSTALL_DIR/" \
      NCDF_LIB_PATH="$NETCDF_C_DIR" \
