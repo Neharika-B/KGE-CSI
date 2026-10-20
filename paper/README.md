@@ -4,9 +4,13 @@ The paper compares two objective functions, KGE-CSI and KGEcomp, for
 calibrating the FUSE hydrological model (Clark et al., 2008) in 136
 intermittent and ephemeral basins from CAMELS-IND, CAMELS-AUS and
 CAMELS-SPAT. This folder contains everything needed to reproduce the
-results for one example basin: installing FUSE, checking the calibrated
-models of the paper, and calibrating the model again with both objective
-functions.
+results for one example basin. After installing FUSE, the results can be
+reproduced in two ways:
+
+- by running FUSE with the parameters found in the paper, which takes a
+  few seconds and gives exactly the paper's simulations (Section 2.1);
+- by repeating the calibration with KGE-CSI and with KGEcomp
+  (Sections 2.2 and 2.3).
 
 The folder is organised as follows:
 
