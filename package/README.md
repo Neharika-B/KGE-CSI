@@ -2,8 +2,8 @@
 
 This package computes KGE-CSI, an objective function for calibrating
 hydrological models in intermittent and ephemeral rivers, i.e. rivers
-that stop flowing for part of the year. It works with any hydrological
-model and any optimisation algorithm, and its only dependency is NumPy.
+that stop flowing for part of the year. It works with any model that
+simulates streamflow, and its only dependency is NumPy.
 
 ## What KGE-CSI measures
 
@@ -89,7 +89,7 @@ seconds.
 KGE-CSI only needs observed and simulated flow, so in the example above
 only `run_model` changes from one model to another.
 
-If your model is written in Python (for example GR4J, HBV or an LSTM),
+If your model is written in Python (for example GR4J or HBV),
 `run_model` simply calls it:
 
 ```python
@@ -111,8 +111,10 @@ def run_model(params):
     return read_simulated_flow("output.nc")[cal_days]
 ```
 
-The same `loss` function can be passed to any optimisation algorithm.
-`bounds` is a list of (min, max) pairs, one for each parameter:
+The same `loss` function can be passed to any optimisation algorithm that
+only needs the value of the score, such as SCE-UA, DDS, differential
+evolution or genetic algorithms. `bounds` is a list of (min, max) pairs,
+one for each parameter:
 
 ```python
 import sceua
@@ -125,6 +127,11 @@ result = differential_evolution(loss, bounds, seed=42)  # differential evolution
 Some optimisation algorithms maximise instead of minimise (for example
 some algorithms in SPOTPY and several implementations of DDS). For these,
 `loss` should return the score itself, without the minus sign.
+
+KGE-CSI cannot be used directly with gradient-based methods, such as
+L-BFGS or the training of neural networks by backpropagation. CSI counts
+days, so the score changes in steps rather than smoothly when a simulated
+flow crosses τ, and its gradient is not defined.
 
 KGE-CSI is short enough to be rewritten in other languages such as R,
 MATLAB or Fortran. The rules below and the reference values in

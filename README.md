@@ -20,8 +20,9 @@ river that never dries up, KGE-CSI is the same as the KGE.
 The repository has two parts:
 
 - [`package/`](package/) contains the KGE-CSI Python package. Use it if you
-  want to calibrate your own model with KGE-CSI. It works with any
-  hydrological model and any optimisation algorithm.
+  want to calibrate your own model with KGE-CSI. It works with any model
+  that simulates streamflow and with the optimisation algorithms commonly
+  used to calibrate hydrological models, such as SCE-UA or DDS.
 - [`paper/`](paper/) contains the code and data to reproduce the results
   of the KGE-CSI paper, which compares KGE-CSI with KGEcomp for
   calibrating the FUSE model.
