@@ -76,9 +76,55 @@ period and let F0 be computed from that period's observations:
 score_val = kge_csi(obs_val, sim_val, tau=tau)
 ```
 
-KGE-CSI works with any optimiser (SCE-UA, DDS, differential evolution, …).
 [`examples/calibrate_bucket_model_sceua.py`](examples/calibrate_bucket_model_sceua.py)
-calibrates a toy bucket model with SCE-UA.
+calibrates a toy bucket model with SCE-UA on synthetic data. It runs in
+about 20 seconds and needs no data files.
+
+### Using KGE-CSI with your own model
+
+KGE-CSI only needs observed and simulated flow, so it works with any model
+and any optimiser. Only `run_model` in the pattern above changes.
+
+**Model written in Python** (e.g. GR4J, HBV, an LSTM): call it directly.
+
+```python
+def run_model(params):
+    return my_model.simulate(params, forcing)[cal_days]
+```
+
+**Model run as an external program** (e.g. FUSE, SWAT, VIC, or any
+Fortran, C or R model): write the parameters, run the program, read the
+simulated flow back.
+
+```python
+import subprocess
+
+def run_model(params):
+    write_parameter_file(params, "params.txt")          # your model's format
+    subprocess.run(["./my_model", "config.txt"], check=True)
+    return read_simulated_flow("output.nc")[cal_days]
+```
+
+**Optimiser.** Pass the same `loss` function:
+
+```python
+import sceua
+result = sceua.minimize(loss, bounds, seed=42)          # SCE-UA
+
+from scipy.optimize import differential_evolution
+result = differential_evolution(loss, bounds, seed=42)  # differential evolution
+```
+
+`bounds` is a list of (min, max) pairs, one per parameter. Most optimisers
+minimise, which is why `loss` returns −KGE-CSI. Some (e.g. some SPOTPY
+algorithms, several DDS implementations) maximise instead; for those,
+return +KGE-CSI. Check which one your optimiser does.
+
+**Other programming languages.** The formula is short enough to port to
+R, MATLAB, Fortran, etc. Follow the rules in [Details](#details) and
+compare with the reference values in
+[`tests/test_core.py`](tests/test_core.py) to check that the port gives
+the same numbers.
 
 ### Details
 
