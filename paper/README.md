@@ -55,39 +55,25 @@ package names but were not tested.
 
 ## FUSE version used in the paper
 
-The paper used the FUSE version of Cyril Thébault that adds KGEcomp
-(Garcia et al., 2017) as a calibration metric for FUSE's built-in SCE-UA
-optimiser: branch `FUSE_KGECOMP` of
-[CyrilThebault/fuse](https://github.com/CyrilThebault/fuse/tree/FUSE_KGECOMP),
-commit `e6e23a4`. This is the version tagged `v1.0_MMpaper`, used in
-Thébault et al. (2026) and archived on Zenodo
-(https://doi.org/10.5281/zenodo.20500504).
+The paper uses the FUSE version of Cyril Thébault that includes KGEcomp
+(Garcia et al., 2017) as a calibration metric (Thébault et al., 2026;
+[archived on Zenodo](https://doi.org/10.5281/zenodo.20500504)), with
+[one small change](https://github.com/Neharika-B/fuse/commit/fcd61b04ade321132624dfbf47f7c0a00f14ba56)
+that gives a very bad score instead of NaN when a score cannot be
+computed. [`fuse/build_fuse.sh`](fuse/build_fuse.sh) installs exactly
+this version.
 
-The exact version used here is kept as tag
-[`kgecsi-paper-v1`](https://github.com/Neharika-B/fuse/tree/kgecsi-paper-v1)
-in Neharika-B/fuse: Cyril Thébault's version above, unchanged, plus
-[one commit](https://github.com/Neharika-B/fuse/commit/fcd61b04ade321132624dfbf47f7c0a00f14ba56)
-to `metrics.f90` that returns a very bad score (−10⁶) instead of NaN when a
-metric cannot be computed, e.g. for a constant simulation, so that SCE-UA
-does not compare NaN with real scores. The KGE and KGEcomp formulas are
-unchanged, and normal simulations score the same with and without it.
+- **KGEcomp** is calibrated with FUSE's built-in SCE-UA (at most 5000 FUSE
+  runs). It has no fixed random seed, so a rerun gives a similar but not
+  identical result.
+- **KGE-CSI** is calibrated with
+  [`calibration/calibrate_kgecsi.py`](calibration/calibrate_kgecsi.py),
+  using the [`kgecsi`](../package/) package and the Python package
+  [`sceua`](https://github.com/cheginit/sceua) (at most 5000 FUSE runs,
+  seed 42). A rerun gives exactly the paper result.
 
-The two objective functions use FUSE differently:
-
-- **KGEcomp**: FUSE's built-in SCE-UA (`calib_sce` mode, 5000 FUSE runs at
-  most). This optimiser has no fixed random seed, so these calibrations
-  cannot be repeated exactly.
-- **KGE-CSI**: [`calibration/calibrate_kgecsi.py`](calibration/calibrate_kgecsi.py)
-  runs FUSE (`run_def` mode) for each parameter set, scores it with the
-  `kgecsi` package ([`../package/`](../package/)) and optimises with the
-  Python package [`sceua`](https://github.com/cheginit/sceua) (version
-  0.1.0, by Taher Chegini; 5000 FUSE runs at most, seed 42). These
-  calibrations are deterministic.
-
-Both use the same parameter bounds
-([`calibration/fuse_parameters.csv`](calibration/fuse_parameters.csv)),
-and running a saved parameter set gives the same flow, to the last digit,
-as in the paper.
+Both use the same parameter ranges
+([`calibration/fuse_parameters.csv`](calibration/fuse_parameters.csv)).
 
 ## Example basin: CAN_10ND002
 
