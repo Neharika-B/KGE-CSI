@@ -24,7 +24,7 @@ alone, a river that is dry most of the time mostly with CSI.
 | Folder | What it contains | For whom |
 |---|---|---|
 | [`package/`](package/) | The KGE-CSI Python package: install, usage, examples, tests | Anyone who wants to use KGE-CSI with their own model and optimiser |
-| [`paper/`](paper/) | Code and data to reproduce the paper: FUSE setup, calibration, an example basin | Reviewers and anyone who wants to check or repeat the paper's results |
+| [`paper/`](paper/) | Code and data to reproduce the paper: FUSE setup, calibration, an example basin | Anyone who wants to reproduce the KGE-CSI paper results |
 
 Each folder has its own README with instructions. The paper code uses the
 package, so both compute KGE-CSI in exactly the same way.
