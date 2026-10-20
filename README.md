@@ -22,7 +22,19 @@ with KGE alone, a river that is dry most of the time mostly with CSI.
 Unlike KGE of inverse flows, KGE-CSI needs no ε offset for zero flows.
 KGE-CSI ranges from −∞ to 1 (perfect).
 
-## Install
+## What is in this repository
+
+| Part | Folder | For whom |
+|---|---|---|
+| [1. Python package](#1-python-package) | [`src/kgecsi/`](src/kgecsi/), [`examples/`](examples/), [`tests/`](tests/) | Anyone who wants to use KGE-CSI with their own model |
+| [2. Paper reproduction](#2-reproducing-the-paper) | [`paper/`](paper/) | Anyone who wants to check or repeat the results of the paper |
+
+The paper code uses the package, so both compute KGE-CSI in exactly the
+same way.
+
+## 1. Python package
+
+### Install
 
 ```bash
 pip install git+https://github.com/Neharika-B/KGE-CSI.git
@@ -30,7 +42,7 @@ pip install git+https://github.com/Neharika-B/KGE-CSI.git
 
 The only dependency is NumPy.
 
-## Use
+### Use
 
 ```python
 from kgecsi import kge_csi, kge_csi_components, no_flow_threshold, no_flow_fraction
@@ -61,7 +73,7 @@ KGE-CSI works with any optimiser (SCE-UA, DDS, differential evolution, …).
 [`examples/calibrate_bucket_model_sceua.py`](examples/calibrate_bucket_model_sceua.py)
 calibrates a toy bucket model with SCE-UA.
 
-## Details
+### Details
 
 - If KGE_nz cannot be computed (fewer than 10 flowing days, or a
   constant simulation), it is replaced by −9999, so that an optimiser
@@ -75,23 +87,38 @@ calibrates a toy bucket model with SCE-UA.
 These rules are the ones used in the paper; the tests check the package
 against the calibration code used there.
 
-## Reproducing the paper
+### Tests
 
-The [`paper/`](paper/) folder will contain the scripts and notebooks that
-produce the results and figures of the paper (in preparation).
+```bash
+pip install -e .[test]
+pytest
+```
+
+## 2. Reproducing the paper
+
+The paper compares KGE-CSI with KGEcomp (the mean of KGE on flows and
+KGE on inverse flows) for 136 intermittent and ephemeral basins from
+CAMELS-IND, CAMELS-AUS and CAMELS-SPAT, using the 78 model structures of
+the FUSE framework.
+
+The [`paper/`](paper/) folder will contain the code for each step, with
+instructions in [`paper/README.md`](paper/README.md):
+
+1. Building FUSE
+2. Preparing model inputs
+3. Selecting the basins
+4. Calibrating with KGE-CSI and with KGEcomp (SCE-UA)
+5. Selecting the best model structure per basin
+6. Analysis
+7. Figures
+
+Work in progress.
 
 ## Citation
 
 If you use KGE-CSI, please cite:
 
 > Bhattarai, N., et al. (in preparation). *Title*. Journal.
-
-## Tests
-
-```bash
-pip install -e .[test]
-pytest
-```
 
 ## License
 
