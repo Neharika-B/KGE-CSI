@@ -3,3 +3,6 @@ __pycache__/
 .pytest_cache/
 build/
 dist/
+
+# FUSE built by paper/fuse/build_fuse.sh
+paper/fuse/fuse_kgecomp/

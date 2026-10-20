@@ -3,7 +3,7 @@
 #
 # FUSE source: tag kgecsi-paper-v1 of https://github.com/Neharika-B/fuse,
 # which is branch FUSE_KGECOMP of https://github.com/CyrilThebault/fuse
-# (commit e6e23a4) plus one commit (see README.md).
+# (commit e6e23a4) plus one commit (see section 2.2 of the main README.md).
 #
 # Usage:
 #   ./build_fuse.sh [install_dir]          (default: ./fuse_kgecomp)

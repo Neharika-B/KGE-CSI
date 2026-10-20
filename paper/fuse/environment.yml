@@ -1,4 +1,4 @@
-# Compiler and libraries needed to build FUSE (see README.md).
+# Compiler and libraries needed to build FUSE (see section 2.1 of the main README.md).
 # conda env create -f environment.yml && conda activate fuse-build
 name: fuse-build
 channels:
