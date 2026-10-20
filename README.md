@@ -69,6 +69,13 @@ def loss(params):
     return -kge_csi(obs_cal, sim_cal, tau=tau, f0=f0)
 ```
 
+**In another period** (e.g. validation), keep τ from the calibration
+period and let F0 be computed from that period's observations:
+
+```python
+score_val = kge_csi(obs_val, sim_val, tau=tau)
+```
+
 KGE-CSI works with any optimiser (SCE-UA, DDS, differential evolution, …).
 [`examples/calibrate_bucket_model_sceua.py`](examples/calibrate_bucket_model_sceua.py)
 calibrates a toy bucket model with SCE-UA.

@@ -14,7 +14,10 @@ import sceua
 from kgecsi import kge_csi_components, no_flow_fraction, no_flow_threshold
 
 SEED = 42
-MAX_EVALS = 3000
+MAX_EVALS = 5000
+# SCE-UA stops after this many iterations without improvement. Its default
+# (30) stops this example early, before the parameters have settled.
+MAX_TOLERANT_ITER = 100
 
 # Parameters: storage capacity (mm), outflow threshold (mm), outflow rate (1/day)
 PARAM_NAMES = ["capacity", "threshold", "rate"]
@@ -67,16 +70,20 @@ def main():
         sim = bucket_model(params, rain, pet)
         return -kge_csi_components(obs[cal], sim[cal], tau=tau, f0=f0).kge_csi
 
-    result = sceua.minimize(loss, BOUNDS, seed=SEED, max_evals=MAX_EVALS)
+    result = sceua.minimize(loss, BOUNDS, seed=SEED, max_evals=MAX_EVALS,
+                            max_tolerant_iter=MAX_TOLERANT_ITER)
 
     sim = bucket_model(result.x, rain, pet)
-    # Capacity and threshold compensate each other and the observations are
-    # noisy, so the calibrated values need not equal the true ones.
+    # The observations are noisy, so the calibrated values come close to,
+    # but need not equal, the values used to make them.
     print("\nCalibrated parameters (value used to make the observations in brackets):")
     for name, value, true in zip(PARAM_NAMES, result.x, TRUE_PARAMS):
         print(f"  {name:<10} {value:9.3f}  ({true})")
+
+    # In another period tau stays the calibration value, while F0 is the
+    # share of no-flow days of that period (computed when f0 is not given).
     for label, period in [("calibration", cal), ("validation", val)]:
-        r = kge_csi_components(obs[period], sim[period], tau=tau, f0=f0)
+        r = kge_csi_components(obs[period], sim[period], tau=tau)
         print(f"\n{label}: KGE-CSI = {r.kge_csi:.3f}  CSI = {r.csi:.3f}  "
               f"KGE_nz = {r.kge_nz:.3f}  (hits {r.hits}, misses {r.misses}, "
               f"false alarms {r.false_alarms})")

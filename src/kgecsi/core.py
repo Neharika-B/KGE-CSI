@@ -67,7 +67,8 @@ def no_flow_threshold(obs, fraction: float = DEFAULT_TAU_FRACTION) -> float:
     rounding in records that report "almost zero" instead of zero.
 
     Compute tau from the calibration-period observations and keep it
-    fixed for evaluation in other periods.
+    fixed for evaluation in other periods (F0 is then computed for each
+    period from its own observations).
     """
     obs = _as_1d_float(obs, "obs")
     flowing = obs[np.isfinite(obs) & (obs > 0)]
