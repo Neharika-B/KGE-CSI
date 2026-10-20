@@ -6,3 +6,7 @@ dist/
 
 # FUSE built by paper/fuse/build_fuse.sh
 paper/fuse/fuse_kgecomp/
+
+# figures made by the notebooks, and map data they download
+paper/figures/output/
+paper/figures/external/

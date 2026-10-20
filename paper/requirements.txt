@@ -1,8 +1,14 @@
 # Python packages for the paper code (Python >= 3.9).
-# From the repository root:  pip install -e . -r paper/requirements.txt
+# From the repository root:  pip install -e package -r paper/requirements.txt
 numpy
 pandas
 xarray
 netCDF4
 matplotlib
 sceua==0.1.0
+# figures
+jupyter
+scienceplots
+scipy
+geopandas
+shapely

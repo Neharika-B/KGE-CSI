@@ -3,8 +3,9 @@
 The paper compares two objective functions, KGE-CSI and KGEcomp, for
 calibrating the FUSE hydrological model (Clark et al., 2008) in 136
 intermittent and ephemeral basins from CAMELS-IND, CAMELS-AUS and
-CAMELS-SPAT. This folder contains everything needed to reproduce the
-results for one example basin. After installing FUSE, the results can be
+CAMELS-SPAT. This folder contains the data and code to reproduce all
+figures of the paper (Section 3) and to reproduce the model results for an
+example basin (Section 2). For the example basin, the results can be
 reproduced in two ways:
 
 - by running FUSE with the parameters found in the paper, which takes a
@@ -21,6 +22,8 @@ The folder is organised as follows:
 - [`example_basin/`](example_basin/) contains the data of basin
   CAN_10ND002, the models calibrated for it in the paper, and scripts to
   check and plot the results.
+- [`figures/`](figures/) contains the results of all 136 basins as three
+  CSV files and two notebooks that draw the figures of the paper.
 
 ## 1. Installation
 
@@ -41,7 +44,7 @@ conda activate fuse-build
 HDF5_DIR=$CONDA_PREFIX ./build_fuse.sh
 ```
 
-This downloads the FUSE version used in the paper (see Section 3),
+This downloads the FUSE version used in the paper (see Section 4),
 compiles it and places the program in `fuse/fuse_kgecomp/bin/fuse.exe`.
 The conda environment only needs to be active while building.
 
@@ -162,7 +165,42 @@ parameters calibrated in each of the 78 model structures, and their
 ranges, are listed in
 [`calibration/fuse_parameters.csv`](calibration/fuse_parameters.csv).
 
-## 3. FUSE version used in the paper
+## 3. Figures of the paper
+
+The figures of the paper can be drawn without FUSE, from the results of all
+136 basins stored in three CSV files in [`figures/data/`](figures/data/):
+
+- `basins.csv` has one row per basin: dataset, flow regime, location,
+  aridity and evaporative index, F0, the best model structure for each
+  objective function with its scores on all days and on the days with
+  flow, and the results of the threshold sensitivity analysis.
+- `runs.csv` has one row per calibrated model and period: KGE-CSI and
+  KGEcomp of each of the 78 model structures, calibrated with each
+  objective function, in the calibration and the validation period.
+- `example_flows.csv` has the daily observed flow of the two CAMELS-IND
+  gauges shown in the artefact figure.
+
+The notebook [`figures/main_figures.ipynb`](figures/main_figures.ipynb)
+draws the figures of the main text and
+[`figures/supplementary_figures.ipynb`](figures/supplementary_figures.ipynb)
+those of the supplement. Both can be viewed on GitHub with the figures
+included, or run from the `figures/` folder:
+
+```bash
+cd paper/figures
+jupyter notebook main_figures.ipynb
+```
+
+The figures are saved as PNG and PDF in `figures/output/`, and are
+identical to those in the paper. The study-area map downloads the aridity
+index of Knoben et al. (2018) and the country outlines of Natural Earth
+(about 15 MB) the first time it runs.
+
+[`figures/build_figure_data.py`](figures/build_figure_data.py) shows how
+the three CSV files were made from the results of the full study. It needs
+the complete calibration outputs, which are not part of this repository.
+
+## 4. FUSE version used in the paper
 
 The paper uses the FUSE version of Cyril Thébault that includes KGEcomp
 (Garcia et al., 2017) as a calibration metric (Thébault et al., 2026;
@@ -177,5 +215,6 @@ version. Both objective functions use the same parameter ranges.
 - Clark, M. P., Slater, A. G., Rupp, D. E., Woods, R. A., Vrugt, J. A., Gupta, H. V., Wagener, T., and Hay, L. E. (2008). Framework for Understanding Structural Errors (FUSE): A modular framework to diagnose differences between hydrological models. *Water Resources Research*, 44, W00B02. https://doi.org/10.1029/2007WR006735
 - Garcia, F., Folton, N., and Oudin, L. (2017). Which objective function to calibrate rainfall–runoff models for low-flow index simulations? *Hydrological Sciences Journal*, 62(7), 1149–1166. https://doi.org/10.1080/02626667.2017.1308511
 - Knoben, W. J. M., Keshavarz, K., Torres-Rojas, L., Thébault, C., Chaney, N. W., Pietroniro, A., and Clark, M. P. (2025). Catchment Attributes and MEteorology for Large-Sample SPATially distributed analysis (CAMELS-SPAT): Streamflow observations, forcing data and geospatial data for hydrologic studies across North America. *Hydrology and Earth System Sciences*, 29, 5791. https://doi.org/10.5194/hess-29-5791-2025
+- Knoben, W. J. M., Woods, R. A., and Freer, J. E. (2018). A quantitative hydrological climate classification evaluated with independent streamflow data. *Water Resources Research*, 54(7), 5088–5109. https://doi.org/10.1029/2018WR022913
 - Thébault, C., Knoben, W. J. M., Addor, N., Newman, A. J., Spieler, D., Vásquez, N. A., Song, Y., Gründemann, G. J., Carney, S., Kumar, M., van Werkhoven, K., Shen, C., Wood, A. W., and Clark, M. P. (2026). Comparing multi-model mosaic and multi-model combination methods to simulate streamflow across the contiguous USA. *Hydrology and Earth System Sciences*, 30, 3945–3977. https://doi.org/10.5194/hess-30-3945-2026
 - Thébault, C., Addor, N., Gutmann, E., Uhe, P., and Clark, M. (2026). CyrilThebault/fuse: FUSE version for multi-model comparison paper (v1.0_MMpaper). Zenodo [code]. https://doi.org/10.5281/zenodo.20500504
