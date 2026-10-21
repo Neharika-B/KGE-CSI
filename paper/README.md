@@ -41,7 +41,7 @@ get these, on any Linux or macOS computer, is conda:
 cd paper/fuse
 conda env create -f environment.yml
 conda activate fuse-build
-HDF5_DIR=$CONDA_PREFIX ./build_fuse.sh
+./build_fuse.sh
 ```
 
 This downloads the FUSE version used in the paper (see Section 4),
