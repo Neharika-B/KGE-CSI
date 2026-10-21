@@ -139,6 +139,19 @@ Both simulations are identical to those of the paper: FUSE is installed correctl
 The remaining differences of about 5e-10 come from rounding in the stored
 flow of the paper.
 
+The folder [`example_basin/reference/`](example_basin/reference/) holds
+the results of the paper's two calibrations of this basin:
+
+- `kgecsi_calibration_history.csv`: every parameter set tried by the
+  KGE-CSI calibration (4,309 FUSE runs) with its scores, in the same
+  format as the `evaluations.csv` written by `calibrate_kgecsi.py`;
+- `kgecomp_para_sce.nc`: every parameter set tried by the KGEcomp
+  calibration (5,000 FUSE runs) with its scores, as written by FUSE;
+- `kgecsi_best_fuse_zConstraints_snow.txt`: the best KGE-CSI parameters, in
+  FUSE's parameter file;
+- `paper_simulations_decision_126.csv`: the simulated daily flow of both
+  best parameter sets.
+
 ### 2.2 Calibrate with KGE-CSI
 
 ```bash
