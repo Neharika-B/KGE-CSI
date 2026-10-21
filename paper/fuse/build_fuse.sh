@@ -12,7 +12,10 @@
 # The library locations are taken from nc-config / nf-config, or from the
 # environment variables NETCDF_C_DIR, NETCDF_FORTRAN_DIR and HDF5_DIR
 # (each the folder that contains lib/ and include/). Inside the conda
-# environment of environment.yml, HDF5_DIR is set automatically.
+# environment of paper/environment.yml, HDF5_DIR is set automatically.
+#
+# The compiler prints warnings about FUSE's older Fortran code; they are
+# normal.
 #
 # Result: <install_dir>/bin/fuse.exe
 
@@ -38,7 +41,8 @@ for name in NETCDF_C_DIR NETCDF_FORTRAN_DIR HDF5_DIR; do
     fi
 done
 
-git clone --quiet --branch "$FUSE_TAG" "$FUSE_REPO" "$INSTALL_DIR"
+git clone --quiet --no-checkout "$FUSE_REPO" "$INSTALL_DIR"
+git -C "$INSTALL_DIR" -c advice.detachedHead=false checkout --quiet "$FUSE_TAG"
 
 # Variables given to make override those in build/Makefile, so the Makefile
 # itself stays as in the FUSE repository.

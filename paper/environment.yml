@@ -1,0 +1,14 @@
+# Everything needed for the paper code: Python and the Fortran compiler and
+# libraries that FUSE needs. See paper/README.md.
+name: kgecsi
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - pip
+  - gfortran
+  - libnetcdf
+  - netcdf-fortran
+  - hdf5
+  - make
+  - git
