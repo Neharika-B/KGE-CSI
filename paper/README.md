@@ -27,10 +27,21 @@ The folder is organised as follows:
 
 ## 1. Installation
 
-The steps below use conda (for example
-[Miniforge](https://github.com/conda-forge/miniforge)) and work on Linux and
-macOS; on Windows, use them inside WSL. First create an environment for the
-Python packages. From the repository root:
+The steps below use conda, which installs Python and the Fortran compiler
+and libraries that FUSE needs into separate environments. If conda is not
+installed, [Miniforge](https://github.com/conda-forge/miniforge) is a free
+installer for it. The steps work on Linux and macOS. On Windows, run them
+inside [WSL](https://learn.microsoft.com/windows/wsl/install), which
+provides Linux within Windows.
+
+First download the repository:
+
+```bash
+git clone https://github.com/Neharika-B/KGE-CSI.git
+cd KGE-CSI
+```
+
+Then create an environment for the Python packages and install them:
 
 ```bash
 conda create -n kgecsi python=3.12
