@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Rerun the two calibrated models of the paper for basin CAN_10ND002.
+"""Check that FUSE reproduces the paper's simulations for basin CAN_10ND002.
 
-Model structure 126 was calibrated once with KGE-CSI and once with KGEcomp.
-This script runs FUSE with both calibrated parameter sets, checks that the
-simulated flow equals the flow in the paper (reference/), and prints
-KGE-CSI and KGEcomp of both models for the calibration and validation
-periods. It takes about a minute.
+A test of the installation; nothing is calibrated. In the paper, FUSE
+structure 126 was calibrated once with KGE-CSI and once with KGEcomp. This
+script runs FUSE with the two best parameter sets found by those
+calibrations (stored in reference/), compares each simulated flow, day by
+day, with the flow from the paper (also in reference/), and prints KGE-CSI
+and KGEcomp of both simulations for the calibration and validation
+periods. It takes a few seconds.
 
 Example:
     python check_paper_runs.py --fuse-exe ../fuse/fuse_kgecomp/bin/fuse.exe
@@ -72,15 +74,16 @@ def main() -> None:
     # 1. same flow as in the paper?
     reference = pd.read_csv(REFERENCE / f"paper_simulations_decision_{DECISION}.csv",
                             index_col="date", parse_dates=True)
-    print(f"{BASIN}, model structure {DECISION}: flow compared with the paper runs")
+    print(f"{BASIN}, FUSE structure {DECISION}, run with the best parameters of the paper's calibrations")
+    print("Simulated flow compared day by day with the flow from the paper:")
     all_equal = True
     for name, column in [("KGE-CSI", "kgecsi_q_routed"), ("KGEcomp", "kgecomp_q_routed")]:
         new, ref = simulations[name].loc[reference.index].to_numpy(), reference[column].to_numpy()
         largest = np.max(np.abs(new - ref) / np.maximum(np.abs(ref), 1e-9))
         equal = largest < 1e-8  # the reference file keeps 10 significant digits
         all_equal &= equal
-        print(f"  calibrated with {name}: largest relative difference {largest:.1e}  "
-              f"{'-> same as paper' if equal else '-> DIFFERENT from paper'}")
+        print(f"  parameters from the {name} calibration: largest relative difference {largest:.1e} "
+              f"-> {'identical' if equal else 'DIFFERENT'}")
 
     # 2. scores; tau from the calibration period, F0 from each period itself
     dates = read_file_manager_dates(SETTINGS / f"fm_run_{DECISION}.txt")
@@ -89,17 +92,17 @@ def main() -> None:
                "validation": (str((pd.Timestamp(dates["date_end_eval"]) + pd.Timedelta(days=1)).date()),
                               dates["date_end_sim"])}
     tau = no_flow_threshold(obs.loc[slice(*periods["calibration"])].dropna().to_numpy())
-    print(f"\nScores (tau = {tau:.3e})")
-    print(f"  {'model calibrated with':<22}{'period':<13}{'KGE-CSI':>9}{'KGEcomp':>9}")
+    print(f"\nScores of the two simulations (tau = {tau:.3e})")
+    print(f"  {'parameters from':<22}{'period':<13}{'KGE-CSI':>9}{'KGEcomp':>9}")
     for name, sim in simulations.items():
         for period, (start, end) in periods.items():
             both = pd.concat([obs, sim], axis=1, keys=["obs", "sim"]).loc[start:end].dropna()
             o, s = both["obs"].to_numpy(), both["sim"].to_numpy()
-            print(f"  {name:<22}{period:<13}{kge_csi(o, s, tau=tau):9.3f}{kgecomp(o, s):9.3f}")
+            print(f"  {name + ' calibration':<22}{period:<13}{kge_csi(o, s, tau=tau):9.3f}{kgecomp(o, s):9.3f}")
 
     if not all_equal:
         sys.exit("\nThe simulations differ from the paper. Check the FUSE build (paper/README.md, Installation).")
-    print("\nBoth simulations are identical to the paper runs.")
+    print("\nBoth simulations are identical to those of the paper: FUSE is installed correctly.")
 
 
 if __name__ == "__main__":

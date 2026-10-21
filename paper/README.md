@@ -96,7 +96,8 @@ best KGE-CSI for this basin in the paper. The model is calibrated on
 1990–1999 and validated on 2000–2009.
 
 All commands below are run in `paper/example_basin/`, in the `kgecsi`
-environment, with `FUSE` pointing to the program built in Section 1:
+environment. The second line stores the path to the FUSE program built in
+Section 1 as `$FUSE`, for use in the commands below; it prints nothing:
 
 ```bash
 cd ../example_basin
@@ -105,29 +106,38 @@ FUSE=../fuse/fuse_kgecomp/bin/fuse.exe
 
 ### 2.1 Check the paper results
 
-The quickest check takes a few seconds. It reruns the two models
-calibrated in the paper for this basin, one with KGE-CSI and one with
-KGEcomp, and compares their simulated flow with the flow from the paper:
+This check tests the installation and takes a few seconds; it does not
+calibrate anything. In the paper, FUSE structure 126 was calibrated for
+this basin once with KGE-CSI and once with KGEcomp. The check runs FUSE
+with the two best parameter sets found by these calibrations and compares
+each simulated flow, day by day, with the flow from the paper. Both the
+parameters and the paper's flow are stored in
+[`example_basin/reference/`](example_basin/reference/).
 
 ```bash
 python check_paper_runs.py --fuse-exe $FUSE
 ```
 
-If FUSE is installed correctly, the output ends with:
+If FUSE is installed correctly, the output is:
 
 ```
-  model calibrated with period         KGE-CSI  KGEcomp
-  KGE-CSI               calibration      0.840    0.810
-  KGE-CSI               validation       0.812    0.788
-  KGEcomp               calibration      0.825    0.806
-  KGEcomp               validation       0.821    0.803
+CAN_10ND002, FUSE structure 126, run with the best parameters of the paper's calibrations
+Simulated flow compared day by day with the flow from the paper:
+  parameters from the KGE-CSI calibration: largest relative difference 4.8e-10 -> identical
+  parameters from the KGEcomp calibration: largest relative difference 4.7e-10 -> identical
 
-Both simulations are identical to the paper runs.
+Scores of the two simulations (tau = 7.155e-04)
+  parameters from       period         KGE-CSI  KGEcomp
+  KGE-CSI calibration   calibration      0.840    0.810
+  KGE-CSI calibration   validation       0.812    0.788
+  KGEcomp calibration   calibration      0.825    0.806
+  KGEcomp calibration   validation       0.821    0.803
+
+Both simulations are identical to those of the paper: FUSE is installed correctly.
 ```
 
-The table gives both scores for both models. The paper's results for
-this basin are stored in
-[`example_basin/reference/`](example_basin/reference/).
+The remaining differences of about 5e-10 come from rounding in the stored
+flow of the paper.
 
 ### 2.2 Calibrate with KGE-CSI
 
