@@ -203,9 +203,9 @@ identical to those in the paper. The study-area map downloads the aridity
 index of Knoben et al. (2018) and the country outlines of Natural Earth
 (about 15 MB) the first time it runs.
 
-[`figures/build_figure_data.py`](figures/build_figure_data.py) shows how
-the three CSV files were made from the results of the full study. It needs
-the complete calibration outputs, which are not part of this repository.
+The values in the CSV files come from the calibrations of the full study:
+the 78 model structures calibrated with each objective function in each of
+the 136 basins, scored in the calibration and the validation period.
 
 ## 4. FUSE version used in the paper
 
