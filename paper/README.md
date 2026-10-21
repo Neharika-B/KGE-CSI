@@ -139,12 +139,14 @@ python ../calibration/calibrate_kgecomp.py --basin-dir CAN_10ND002 --basin CAN_1
 python plot_calibration.py results/kgecomp
 ```
 
-KGEcomp is calibrated with FUSE's built-in SCE-UA, as in the paper. This
-version of SCE-UA has no fixed random seed, so every calibration follows a
-different search and can end at a different result. In the test for this
-example, the full calibration reached KGEcomp = 0.77, against 0.81 in the
-paper. The paper's KGEcomp model itself can be checked exactly with
-Section 2.1.
+KGEcomp is calibrated with FUSE's built-in SCE-UA, as in the paper. FUSE
+does not set the random seed of this SCE-UA, so a calibration can follow a
+different search and end at a different result: KGEcomp = 0.77 in a test,
+against 0.81 in the paper. On some computers the search can also get
+stuck; the script then stops FUSE after a time limit and says so. In the
+paper this happened in 24 of the 10,608 KGEcomp calibrations, which were
+then calibrated with the Python SCE-UA instead. The paper's KGEcomp model
+itself can always be checked exactly with Section 2.1.
 
 ### Run time and results
 

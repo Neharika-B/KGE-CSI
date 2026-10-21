@@ -4,17 +4,21 @@
 KGEcomp = ½·KGE(Q) + ½·KGE(1/(Q + ε)), ε = mean observed flow / 100.
 The calibration is done by FUSE itself: `calib_sce` runs FUSE's built-in
 SCE-UA with METRIC = 'KGECOMP' (set in the basin's file manager), and
-`run_best` then simulates the best parameter set. FUSE's SCE-UA has no
-fixed random seed, so repeated calibrations give similar, not identical,
-results.
+`run_best` then simulates the best parameter set.
+
+FUSE does not set the random seed of its SCE-UA, so repeated calibrations
+follow different searches and can end at different results. On some
+computers the search can also get stuck on an invalid parameter set or
+model state, and FUSE then never finishes. The script therefore stops FUSE
+after a time limit (--timeout) and says so.
 
 Settings used in the paper: --max-evals 5000 (the default).
 
 The basin folder has the same layout as for calibrate_kgecsi.py.
 
-Example:
-    python calibrate_kgecomp.py --basin-dir domain_CAN_10ND002 --basin CAN_10ND002 \
-        --decision 126 --fuse-exe fuse_kgecomp/bin/fuse.exe
+Example (from paper/example_basin/):
+    python ../calibration/calibrate_kgecomp.py --basin-dir CAN_10ND002 --basin CAN_10ND002 \
+        --decision 126 --fuse-exe ../fuse/fuse_kgecomp/bin/fuse.exe --output-dir results/kgecomp
 """
 
 from __future__ import annotations
@@ -23,6 +27,7 @@ import argparse
 import json
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -69,7 +74,11 @@ def main() -> None:
     p.add_argument("--output-dir", type=Path, default=None,
                    help="default: <basin-dir>/simulations/kgecomp_calibration/decision_<id>")
     p.add_argument("--max-evals", type=int, default=5000, help="FUSE runs at most (paper: 5000)")
+    p.add_argument("--timeout", type=int, default=None,
+                   help="seconds before FUSE is stopped (default: 3 s per FUSE run, at least 10 minutes)")
     args = p.parse_args()
+    # about 1 s per FUSE run is normal, so this limit is only reached when FUSE is stuck
+    timeout = args.timeout or max(600, 3 * args.max_evals)
 
     output_dir = (args.output_dir or args.basin_dir / "simulations" / "kgecomp_calibration"
                   / f"decision_{args.decision}").resolve()
@@ -91,8 +100,13 @@ def main() -> None:
           f"(at most {args.max_evals} FUSE runs)", flush=True)
     for mode in ("calib_sce", "run_best"):
         with (run_dir / f"fuse_{mode}_log.txt").open("w") as log:
-            subprocess.run([str(args.fuse_exe.resolve()), str(fm_path), args.basin, mode],
-                           stdout=log, stderr=subprocess.STDOUT, check=True)
+            try:
+                subprocess.run([str(args.fuse_exe.resolve()), str(fm_path), args.basin, mode],
+                               stdout=log, stderr=subprocess.STDOUT, check=True, timeout=timeout)
+            except subprocess.TimeoutExpired:
+                sys.exit(f"FUSE did not finish within {timeout} s and was stopped. Its SCE-UA most likely got "
+                         f"stuck on an invalid parameter set or model state (see paper/README.md). "
+                         f"FUSE's log is in {run_dir}.")
 
     prefix = f"{args.basin}_{args.decision}"
     for suffix in ["para_sce.nc", "para_best.nc", "runs_best.nc"]:
