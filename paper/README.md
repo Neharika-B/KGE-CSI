@@ -27,9 +27,14 @@ The folder is organised as follows:
 
 ## 1. Installation
 
-First install the Python packages. From the repository root:
+The steps below use conda (for example
+[Miniforge](https://github.com/conda-forge/miniforge)) and work on Linux and
+macOS; on Windows, use them inside WSL. First create an environment for the
+Python packages. From the repository root:
 
 ```bash
+conda create -n kgecsi python=3.12
+conda activate kgecsi
 pip install -e package -r paper/requirements.txt
 ```
 
@@ -42,11 +47,13 @@ cd paper/fuse
 conda env create -f environment.yml
 conda activate fuse-build
 ./build_fuse.sh
+conda activate kgecsi
 ```
 
 This downloads the FUSE version used in the paper (see Section 4),
 compiles it and places the program in `fuse/fuse_kgecomp/bin/fuse.exe`.
-The conda environment only needs to be active while building.
+The `fuse-build` environment is only needed while building; everything
+else runs in the `kgecsi` environment.
 
 On an HPC cluster, the libraries can be loaded as modules instead. All
 simulations of the paper were run on the University of Calgary ARC
@@ -77,11 +84,11 @@ KGE-CSI matter. The example uses FUSE model structure 126, which gave the
 best KGE-CSI for this basin in the paper. The model is calibrated on
 1990–1999 and validated on 2000–2009.
 
-All commands below are run in `paper/example_basin/`, with `FUSE`
-pointing to the program built in Section 1:
+All commands below are run in `paper/example_basin/`, in the `kgecsi`
+environment, with `FUSE` pointing to the program built in Section 1:
 
 ```bash
-cd paper/example_basin
+cd ../example_basin
 FUSE=../fuse/fuse_kgecomp/bin/fuse.exe
 ```
 
