@@ -10,3 +10,7 @@ paper/fuse/fuse_kgecomp/
 # figures made by the notebooks, and map data they download
 paper/figures/output/
 paper/figures/external/
+
+# macOS folder settings and Jupyter backup copies
+.DS_Store
+.ipynb_checkpoints/
