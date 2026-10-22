@@ -83,19 +83,30 @@ calibrations are in [`example_basin/reference/`](example_basin/reference/).
 
 ### 2.2 Calibrate with KGE-CSI and KGEcomp
 
+Calibrate with KGE-CSI:
+
 ```bash
 python ../calibration/calibrate_kgecsi.py --basin-dir CAN_10ND002 --basin CAN_10ND002 \
     --decision 126 --fuse-exe $FUSE --output-dir results/kgecsi --max-evals 500
+```
+
+Calibrate with KGEcomp:
+
+```bash
 python ../calibration/calibrate_kgecomp.py --basin-dir CAN_10ND002 --basin CAN_10ND002 \
     --decision 126 --fuse-exe $FUSE --output-dir results/kgecomp --max-evals 500
+```
+
+Plot the observed and simulated flow of both calibrations:
+
+```bash
 python plot_calibration.py results/kgecsi
 python plot_calibration.py results/kgecomp
 ```
 
 `--max-evals 500` gives a short test; without it, the calibrations use the
 paper's settings. Each saves the best parameters, the best simulation and
-its scores (`summary.json`), and `plot_calibration.py` draws the observed
-and simulated flow.
+its scores (`summary.json`).
 
 | | Short test | Paper settings (at most 5000 FUSE runs) |
 |---|---|---|
