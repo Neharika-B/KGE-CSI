@@ -173,4 +173,4 @@ computed. Both objective functions use the same parameter ranges.
 
 
 ### Contact
-neharika.bhattarai@ucalgary.ca
+Neharika Bhattarai (cez238134@iitd.ac.in). Questions and bug reports can also be opened as a GitHub issue.
