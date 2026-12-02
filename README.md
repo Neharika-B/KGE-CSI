@@ -47,6 +47,10 @@ If you use KGE-CSI, please cite:
 
 > Bhattarai, N., et al. (in preparation). *Title*. Journal.
 
+## Contact
+
+Neharika Bhattarai (cez238134@iitd.ac.in). Questions and bug reports can also be opened as a GitHub issue.
+
 ## License
 
 MIT, see [LICENSE](LICENSE).
